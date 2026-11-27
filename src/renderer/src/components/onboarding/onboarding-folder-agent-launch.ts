@@ -15,6 +15,7 @@ import {
 } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { onboardingAgentChatIntent } from './onboarding-agent-chat-intent'
 import {
   buildOnboardingFolderAgentStartup,
   onboardingFolderDefaultAgent,
@@ -50,6 +51,11 @@ export async function resolveDismissedOnboardingFolderAgentLaunch(args: {
   const plan = planAgentSessionLaunch(args.store, {
     requestId: createNonSecureContextUuid(),
     agent,
+    requestedSurface: onboardingAgentChatIntent(args.store, agent, {
+      kind: 'folder',
+      worktreeId: args.worktreeId,
+      executionHostId: args.executionHostId
+    }),
     workspace: {
       kind: 'folder',
       worktreeId: args.worktreeId,

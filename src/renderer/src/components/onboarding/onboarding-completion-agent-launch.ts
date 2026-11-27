@@ -6,9 +6,11 @@ import type { ExecutionHostId } from '../../../../shared/execution-host/executio
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 
 import { createNonSecureContextUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
+import { onboardingAgentChatIntent } from './onboarding-agent-chat-intent'
 import { captureAgentTabLaunchContext } from '@/lib/agent-session/launch/pane/agent-tab-launch-context'
 import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activation/worktree-activation'
 import { reportAgentWorkspaceActivation } from '@/lib/workspace/activation/worktree-activation-outcome'
+import { workspaceKindForWorktreeId } from '../../../../shared/agent-launch/contracts/workspace-launch-kind'
 
 export async function launchOnboardingCompletionAgent(
   worktreeId: string,
@@ -24,12 +26,21 @@ export async function launchOnboardingCompletionAgent(
   if (!agent) {
     return
   }
+  const store = agentTabLaunchStore(useAppStore.getState(), {
+    worktreeId,
+    workspaceExecutionHostId
+  })
   launchAgentInNewTabWithOutcome({
     requestId: createNonSecureContextUuid(),
     ...captureAgentTabLaunchContext(worktreeId),
     agent,
     worktreeId,
     workspaceExecutionHostId,
+    requestedSurface: onboardingAgentChatIntent(store, agent, {
+      kind: workspaceKindForWorktreeId(worktreeId),
+      worktreeId,
+      executionHostId: workspaceExecutionHostId
+    }),
     launchSource: 'onboarding',
     beforeSurfaceOpen: () =>
       reportAgentWorkspaceActivation(
